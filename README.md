@@ -48,10 +48,11 @@ To auto-format Java source files using Google Java Format:
 mvn spotless:apply
 ```
 
-## Swagger / OpenAPI UI
+## Web Portal & Swagger / OpenAPI UI
 
-Once the application is running, open Swagger UI in your browser:
+Once the application is running, open any of the following in your browser:
 
+- **Animated Meals Portal**: `http://localhost:8080/tdb-meals-backend/`
 - **Swagger UI**: `http://localhost:8080/tdb-meals-backend/swagger-ui.html`
 - **OpenAPI JSON**: `http://localhost:8080/tdb-meals-backend/v3/api-docs`
 
@@ -80,3 +81,4 @@ The application is configured to use an in-memory H2 database in `src/main/resou
 - **P1 – Meals and Orders API**: [PR #1](https://github.com/SvArul/tdb-meals-backend/pull/1) (`feature/p1-meals`)
 - **P2 – Order Search**: [PR #2](https://github.com/SvArul/tdb-meals-backend/pull/2) & [PR #3](https://github.com/SvArul/tdb-meals-backend/pull/3) (`feature/p2-order-search`)
 - **P3 – Daily Limits**: [PR #4](https://github.com/SvArul/tdb-meals-backend/pull/4) (`feature/p3-daily-limits`)
+- **P4 – Cancellation and Daily Collection**: [PR #5](https://github.com/SvArul/tdb-meals-backend/pull/5) (`feature/p4-cancellation-and-reports`)

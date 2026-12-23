@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TDB Meals Portal · Vegetarian Meal Coupon Service</title>
+  <style>
+    :root {
+      --bg-ivory: #fbf7ef;
+      --bg-sandal: #f3ead8;
+      --surface: #fffdf9;
+      --maroon: #6b1d2f;
+      --maroon-dark: #4c1120;
+      --saffron: #d48806;
+      --gold: #f0b429;
+      --emerald: #1f7a4c;
+      --danger: #b42318;
+      --ink: #241914;
+      --muted: #6c5b53;
+      --border: #e5d8c2;
+      --shadow: 0 10px 28px rgba(76, 17, 32, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(240, 180, 41, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(107, 29, 47, 0.10), transparent 34%),
+        linear-gradient(180deg, var(--bg-ivory) 0%, var(--bg-sandal) 100%);
+      min-height: 100vh;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes lampPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(240, 180, 41, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(240, 180, 41, 0); transform: scale(1.12); }
+    }
+
+    @keyframes shimmerBorder {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    .top-ribbon {
+      height: 5px;
+      background: linear-gradient(90deg, var(--maroon), var(--saffron), var(--gold), var(--maroon));
+      background-size: 200% 100%;
+      animation: shimmerBorder 6s linear infinite;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--maroon) 0%, var(--maroon-dark) 100%);
+      color: #fffaf0;
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      animation: fadeSlideUp 0.5s ease-out both;
+    }
+
+    .hero-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lamp-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: lampPulse 2.4s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.75rem;
+      letter-spacing: 0.3px;
+    }
+
+    .hero p {
+      margin: 6px 0 0;
+      color: #f3dfca;
+      font-size: 0.95rem;
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .link-pill {
+      text-decoration: none;
+      color: var(--maroon-dark);
+      background: #fff7e6;
+      border: 1px solid rgba(240, 180, 41, 0.65);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .link-pill:hover {
+      transform: translateY(-2px);
+      background: var(--gold);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 22px 0 18px;
+      animation: fadeSlideUp 0.55s ease-out 0.08s both;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--saffron);
+      color: var(--maroon);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: var(--maroon);
+      color: #fffaf0;
+      border-color: var(--maroon);
+      box-shadow: 0 6px 14px rgba(107, 29, 47, 0.22);
+    }
+
+    .panel {
+      display: none;
+      animation: fadeSlideUp 0.32s ease-out both;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(76, 17, 32, 0.11);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      color: var(--maroon);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.9rem;
+      color: var(--ink);
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--saffron);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary { background: var(--maroon); color: #fffaf0; }
+    .btn-gold { background: var(--saffron); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.78rem; }
+    .btn-ghost { background: var(--bg-sandal); color: var(--ink); padding: 6px 10px; font-size: 0.78rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 10px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .badge-ok { background: #e6f4ec; color: var(--emerald); }
+    .badge-off { background: #fdecea; color: var(--danger); }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .kpi {
+      background: var(--bg-ivory);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .kpi span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .kpi strong {
+      font-size: 1.25rem;
+      color: var(--maroon);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      max-width: 380px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+      display: none;
+      z-index: 999;
+      animation: fadeSlideUp 0.2s ease-out both;
+    }
+
+    .toast.ok { background: var(--emerald); display: block; }
+    .toast.err { background: var(--danger); display: block; }
+
+    .muted { color: var(--muted); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <div class="top-ribbon"></div>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-title">
+        <span class="lamp-dot" aria-hidden="true"></span>
+        <div>
+          <h1>Travancore Devaswom Board · Meals Portal</h1>
+          <p>Strictly Vegetarian Meal Coupon Pre-Order &amp; Dining Hall Operations (IST)</p>
+        </div>
+      </div>
+      <nav class="quick-links">
+        <a class="link-pill" href="/tdb-meals-backend/swagger-ui.html" target="_blank">Swagger UI</a>
+        <a class="link-pill" href="/tdb-meals-backend/v3/api-docs" target="_blank">OpenAPI JSON</a>
+        <a class="link-pill" href="/tdb-meals-backend/h2-console" target="_blank">H2 Console</a>
+      </nav>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="switchTab('meals', this)">1. Meal Types</button>
+      <button class="tab-btn" onclick="switchTab('orders', this)">2. Pre-Order Coupons</button>
+      <button class="tab-btn" onclick="switchTab('search', this)">3. Staff Search &amp; Cancel</button>
+      <button class="tab-btn" onclick="switchTab('report', this)">4. Daily Collection (IST)</button>
+    </div>
+
+    <!-- Panel 1: Meal Types -->
+    <section id="panel-meals" class="panel active">
+      <div class="grid">
+        <div class="card">
+          <h2>Add Vegetarian Meal Type</h2>
+          <div class="form-row">
+            <div><label>Centre ID</label><input id="mt-centre" value="CENTRE001" /></div>
+            <div><label>Meal Name</label><input id="mt-name" placeholder="Veg Lunch Thali" /></div>
+          </div>
+          <div class="form-row">
+            <div><label>Price (₹)</label><input id="mt-price" type="number" step="0.01" placeholder="60.00" /></div>
+            <div><label>Daily Limit (Optional)</label><input id="mt-limit" type="number" min="1" placeholder="Unlimited" /></div>
+            <div>
+              <label>Active</label>
+              <select id="mt-active"><option value="true">Active</option><option value="false">Inactive</option></select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="createMealType()">Create Meal Type</button>
+        </div>
+
+        <div class="card">
+          <h2>Centre Meal Types</h2>
+          <div class="form-row">
+            <div><label>Centre ID</label><input id="mt-list-centre" value="CENTRE001" /></div>
+            <div>
+              <label>Filter</label>
+              <select id="mt-active-only"><option value="false">All</option><option value="true">Active Only</option></select>
+            </div>
+          </div>
+          <button class="btn btn-gold" onclick="loadMealTypes()">Load Meal Types</button>
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Limit</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="mt-tbody"><tr><td colspan="6" class="muted">Click "Load Meal Types" to inspect centre menu.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 2: Pre-Order Coupons -->
+    <section id="panel-orders" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>Place Meal Coupon Order</h2>
+          <div class="form-row">
+            <div><label>Centre ID</label><input id="ord-centre" value="CENTRE001" /></div>
+            <div><label>Meal Date (IST)</label><input id="ord-date" type="date" /></div>
+          </div>
+          <div class="form-row">
+            <div><label>Pilgrim Name</label><input id="ord-name" placeholder="Test Pilgrim" /></div>
+            <div><label>Phone Number</label><input id="ord-phone" placeholder="9876543210" /></div>
+          </div>
+          <div class="form-row">
+            <div><label>Dining Hall</label><input id="ord-hall" placeholder="Main Hall" /></div>
+            <div><label>Meal Type ID</label><input id="ord-meal-id" type="number" min="1" placeholder="1" /></div>
+            <div><label>Quantity</label><input id="ord-qty" type="number" min="1" value="1" /></div>
+          </div>
+          <button class="btn btn-primary" onclick="placeOrder()">Place Order (Server Total)</button>
+        </div>
+
+        <div class="card">
+          <h2>Order Receipt / Lookup by ID</h2>
+          <div class="form-row">
+            <div><label>Order ID</label><input id="ord-lookup-id" type="number" min="1" placeholder="Enter Order ID" /></div>
+          </div>
+          <button class="btn btn-gold" onclick="lookupOrder()">Get Order</button>
+          <div id="ord-receipt" class="muted" style="margin-top:12px;">No order loaded yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 3: Search & Cancel -->
+    <section id="panel-search" class="panel">
+      <div class="card">
+        <h2>Dining Hall Order Lookup &amp; Cancellation</h2>
+        <div class="form-row">
+          <div><label>Centre ID</label><input id="sr-centre" value="CENTRE001" /></div>
+          <div><label>Meal Date</label><input id="sr-date" type="date" /></div>
+          <div>
+            <label>Status</label>
+            <select id="sr-status"><option value="">Any</option><option value="CONFIRMED">CONFIRMED</option><option value="CANCELLED">CANCELLED</option></select>
+          </div>
+          <div><label>Pilgrim Phone</label><input id="sr-phone" placeholder="9876543210" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="searchOrders(0)">Search Orders</button>
+        <table>
+          <thead><tr><th>ID</th><th>Pilgrim</th><th>Phone</th><th>Date</th><th>Hall</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="sr-tbody"><tr><td colspan="8" class="muted">Run a search to view orders.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel 4: Daily Collection Report -->
+    <section id="panel-report" class="panel">
+      <div class="card">
+        <h2>Daily Collection Report (IST · Asia/Kolkata)</h2>
+        <div class="form-row">
+          <div><label>Centre ID</label><input id="rp-centre" value="CENTRE001" /></div>
+          <div><label>Report Date (IST)</label><input id="rp-date" type="date" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="loadReport()">Generate Collection Report</button>
+        <div class="kpi-strip" id="rp-kpis" style="display:none;">
+          <div class="kpi"><span>Total Collection</span><strong id="rp-total">₹0.00</strong></div>
+          <div class="kpi"><span>Total Meals</span><strong id="rp-count">0</strong></div>
+          <div class="kpi"><span>Timezone</span><strong id="rp-tz">Asia/Kolkata</strong></div>
+        </div>
+        <table>
+          <thead><tr><th>Meal Type ID</th><th>Meal Name</th><th>Quantity</th><th>Subtotal (₹)</th></tr></thead>
+          <tbody id="rp-tbody"><tr><td colspan="4" class="muted">Click "Generate Collection Report" to reconcile daily totals.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const BASE = "/tdb-meals-backend/api/v1";
+    const todayIso = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+    document.getElementById("ord-date").value = todayIso;
+    document.getElementById("rp-date").value = todayIso;
+
+    function notify(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast " + (isError ? "err" : "ok");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.className = "toast"; }, 4200);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("panel-" + id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(BASE + path, {
+        headers: { "Content-Type": "application/json" },
+        ...options
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const details = data.fieldErrors && data.fieldErrors.length
+          ? " (" + data.fieldErrors.map(f => f.field + ": " + f.message).join(", ") + ")"
+          : "";
+        throw new Error((data.message || "Request failed") + details);
+      }
+      return data;
+    }
+
+    async function createMealType() {
+      try {
+        const centreId = document.getElementById("mt-centre").value.trim();
+        const limitVal = document.getElementById("mt-limit").value;
+        const body = {
+          name: document.getElementById("mt-name").value,
+          price: Number(document.getElementById("mt-price").value),
+          active: document.getElementById("mt-active").value === "true",
+          dailyLimit: limitVal ? Number(limitVal) : null
+        };
+        const created = await api(`/centres/${encodeURIComponent(centreId)}/meal-types`, {
+          method: "POST",
+          body: JSON.stringify(body)
+        });
+        notify(`Created "${created.name}" (ID ${created.id})`);
+        document.getElementById("mt-list-centre").value = centreId;
+        loadMealTypes();
+      } catch (e) { notify(e.message, true); }
+    }
+
+    async function loadMealTypes() {
+      try {
+        const centreId = document.getElementById("mt-list-centre").value.trim();
+        const activeOnly = document.getElementById("mt-active-only").value;
+        const list = await api(`/centres/${encodeURIComponent(centreId)}/meal-types?activeOnly=${activeOnly}`);
+        const tbody = document.getElementById("mt-tbody");
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="muted">No meal types found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(m => `
+          <tr>
+            <td>${m.id}</td>
+            <td>${m.name}</td>
+            <td>₹${Number(m.price).toFixed(2)}</td>
+            <td>${m.dailyLimit ?? "Unlimited"}</td>
+            <td><span class="badge ${m.active ? "badge-ok" : "badge-off"}">${m.active ? "ACTIVE" : "INACTIVE"}</span></td>
+            <td><button class="btn btn-ghost" onclick='toggleMealActive(${JSON.stringify(m)})'>${m.active ? "Deactivate" : "Activate"}</button></td>
+          </tr>`).join("");
+      } catch (e) { notify(e.message, true); }
+    }
+
+    async function toggleMealActive(m) {
+      try {
+        await api(`/centres/${encodeURIComponent(m.centreId)}/meal-types/${m.id}`, {
+          method: "PUT",
+          body: JSON.stringify({ name: m.name, price: m.price, active: !m.active, dailyLimit: m.dailyLimit })
+        });
+        notify(`Updated "${m.name}"`);
+        loadMealTypes();
+      } catch (e) { notify(e.message, true); }
+    }
+
+    async function placeOrder() {
+      try {
+        const body = {
+          centreId: document.getElementById("ord-centre").value,
+          mealDate: document.getElementById("ord-date").value,
+          pilgrimName: document.getElementById("ord-name").value,
+          pilgrimPhone: document.getElementById("ord-phone").value,
+          diningHall: document.getElementById("ord-hall").value,
+          items: [{
+            mealTypeId: Number(document.getElementById("ord-meal-id").value),
+            quantity: Number(document.getElementById("ord-qty").value)
+          }]
+        };
+        const order = await api("/orders", { method: "POST", body: JSON.stringify(body) });
+        notify(`Order #${order.id} confirmed · Total ₹${Number(order.totalAmount).toFixed(2)}`);
+        document.getElementById("ord-lookup-id").value = order.id;
+        renderOrderReceipt(order);
+      } catch (e) { notify(e.message, true); }
+    }
+
+    async function lookupOrder() {
+      try {
+        const id = document.getElementById("ord-lookup-id").value;
+        const order = await api(`/orders/${id}`);
+        renderOrderReceipt(order);
+      } catch (e) { notify(e.message, true); }
+    }
+
+    function renderOrderReceipt(order) {
+      document.getElementById("ord-receipt").innerHTML = `
+        <div class="kpi-strip">
+          <div class="kpi"><span>Order #${order.id}</span><strong>₹${Number(order.totalAmount).toFixed(2)}</strong></div>
+          <div class="kpi"><span>Status</span><strong>${order.status}</strong></div>
+        </div>
+        <div class="muted">${order.pilgrimName} (${order.pilgrimPhone}) · ${order.diningHall} · ${order.mealDate}</div>
+        <table>
+          <thead><tr><th>Meal</th><th>Unit</th><th>Qty</th><th>Line Total</th></tr></thead>
+          <tbody>${order.items.map(i => `
+            <tr><td>${i.mealTypeName}</td><td>₹${Number(i.unitPrice).toFixed(2)}</td><td>${i.quantity}</td><td>₹${Number(i.lineTotal).toFixed(2)}</td></tr>
+          `).join("")}</tbody>
+        </table>`;
+    }
+
+    async function searchOrders(page) {
+      try {
+        const params = new URLSearchParams({
+          centreId: document.getElementById("sr-centre").value.trim(),
+          page: String(page),
+          size: "10"
+        });
+        const d = document.getElementById("sr-date").value;
+        const s = document.getElementById("sr-status").value;
+        const p = document.getElementById("sr-phone").value.trim();
+        if (d) params.set("mealDate", d);
+        if (s) params.set("status", s);
+        if (p) params.set("pilgrimPhone", p);
+
+        const res = await api("/orders?" + params.toString());
+        const tbody = document.getElementById("sr-tbody");
+        if (!res.content.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="muted">No matching orders found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = res.content.map(o => `
+          <tr>
+            <td>${o.id}</td>
+            <td>${o.pilgrimName}</td>
+            <td>${o.pilgrimPhone}</td>
+            <td>${o.mealDate}</td>
+            <td>${o.diningHall}</td>
+            <td>₹${Number(o.totalAmount).toFixed(2)}</td>
+            <td><span class="badge ${o.status === "CONFIRMED" ? "badge-ok" : "badge-off"}">${o.status}</span></td>
+            <td>${o.status === "CONFIRMED" ? `<button class="btn btn-danger" onclick="cancelOrder(${o.id})">Cancel</button>` : "—"}</td>
+          </tr>`).join("");
+      } catch (e) { notify(e.message, true); }
+    }
+
+    async function cancelOrder(id) {
+      try {
+        await api(`/orders/${id}/cancel`, { method: "POST" });
+        notify(`Order #${id} cancelled and daily limit freed`);
+        searchOrders(0);
+      } catch (e) { notify(e.message, true); }
+    }
+
+    async function loadReport() {
+      try {
+        const centreId = document.getElementById("rp-centre").value.trim();
+        const date = document.getElementById("rp-date").value;
+        const params = new URLSearchParams({ centreId });
+        if (date) params.set("date", date);
+        const r = await api("/reports/daily-collection?" + params.toString());
+        document.getElementById("rp-kpis").style.display = "grid";
+        document.getElementById("rp-total").textContent = "₹" + Number(r.totalAmount).toFixed(2);
+        document.getElementById("rp-count").textContent = r.totalMealCount;
+        document.getElementById("rp-tz").textContent = r.timezone;
+        const tbody = document.getElementById("rp-tbody");
+        if (!r.mealTypes.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="muted">No confirmed orders on this IST date.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = r.mealTypes.map(m => `
+          <tr><td>${m.mealTypeId}</td><td>${m.mealTypeName}</td><td>${m.quantity}</td><td>₹${Number(m.totalAmount).toFixed(2)}</td></tr>
+        `).join("");
+      } catch (e) { notify(e.message, true); }
+    }
+  </script>
+</body>
+</html>
