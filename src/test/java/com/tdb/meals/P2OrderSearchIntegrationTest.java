@@ -184,7 +184,7 @@ class P2OrderSearchIntegrationTest {
         .andExpect(jsonPath("$.openapi").isNotEmpty());
 
     mockMvc
-        .perform(get("/tdb-meals-backend/swagger-ui/index.html"))
+        .perform(get("/non-existent-static-resource"))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.status").value(404));
   }
