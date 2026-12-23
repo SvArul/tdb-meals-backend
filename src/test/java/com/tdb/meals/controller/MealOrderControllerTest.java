@@ -14,6 +14,7 @@ import com.tdb.meals.dto.request.CreateMealOrderRequest;
 import com.tdb.meals.dto.request.MealOrderItemRequest;
 import com.tdb.meals.dto.response.MealOrderItemResponse;
 import com.tdb.meals.dto.response.MealOrderResponse;
+import com.tdb.meals.dto.response.PagedResponse;
 import com.tdb.meals.entity.OrderStatus;
 import com.tdb.meals.exception.GlobalExceptionHandler;
 import com.tdb.meals.exception.ResourceNotFoundException;
@@ -140,6 +141,62 @@ class MealOrderControllerTest {
         .andExpect(jsonPath("$.fieldErrors", hasSize(0)));
 
     verify(mealOrderService).getOrderById(999L);
+  }
+
+  @Test
+  void searchOrdersShouldReturn200WithPagedResponseAndDefaultPagination() throws Exception {
+    var order = sampleOrderResponse(101L);
+    var paged = new PagedResponse<>(List.of(order), 0, 20, 1L, 1, true, true);
+    when(mealOrderService.searchOrders("CENTRE001", null, null, null, 0, 20)).thenReturn(paged);
+
+    mockMvc
+        .perform(get("/api/v1/orders").param("centreId", "CENTRE001"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.content", hasSize(1)))
+        .andExpect(jsonPath("$.content[0].id").value(101))
+        .andExpect(jsonPath("$.page").value(0))
+        .andExpect(jsonPath("$.size").value(20))
+        .andExpect(jsonPath("$.totalElements").value(1))
+        .andExpect(jsonPath("$.totalPages").value(1))
+        .andExpect(jsonPath("$.first").value(true))
+        .andExpect(jsonPath("$.last").value(true));
+
+    verify(mealOrderService).searchOrders("CENTRE001", null, null, null, 0, 20);
+  }
+
+  @Test
+  void searchOrdersShouldForwardFiltersAndPaginationParams() throws Exception {
+    LocalDate date = LocalDate.of(2026, 12, 24);
+    var paged = new PagedResponse<MealOrderResponse>(List.of(), 1, 10, 0L, 0, false, true);
+    when(mealOrderService.searchOrders(
+            "CENTRE001", date, OrderStatus.CONFIRMED, "9876543210", 1, 10))
+        .thenReturn(paged);
+
+    mockMvc
+        .perform(
+            get("/api/v1/orders")
+                .param("centreId", "CENTRE001")
+                .param("mealDate", "2026-12-24")
+                .param("status", "CONFIRMED")
+                .param("pilgrimPhone", "9876543210")
+                .param("page", "1")
+                .param("size", "10"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.page").value(1))
+        .andExpect(jsonPath("$.size").value(10));
+
+    verify(mealOrderService)
+        .searchOrders("CENTRE001", date, OrderStatus.CONFIRMED, "9876543210", 1, 10);
+  }
+
+  @Test
+  void searchOrdersWithoutCentreIdShouldReturn400ApiErrorResponse() throws Exception {
+    mockMvc
+        .perform(get("/api/v1/orders"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.error").value("Bad Request"))
+        .andExpect(jsonPath("$.path").value("/api/v1/orders"));
   }
 
   private MealOrderResponse sampleOrderResponse(Long orderId) {

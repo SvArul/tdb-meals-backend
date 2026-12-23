@@ -3,6 +3,7 @@ package com.tdb.meals.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyIterable;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.when;
 import com.tdb.meals.dto.request.CreateMealOrderRequest;
 import com.tdb.meals.dto.request.MealOrderItemRequest;
 import com.tdb.meals.dto.response.MealOrderResponse;
+import com.tdb.meals.dto.response.PagedResponse;
 import com.tdb.meals.entity.MealOrder;
 import com.tdb.meals.entity.MealOrderItem;
 import com.tdb.meals.entity.MealType;
@@ -32,6 +34,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 
 @ExtendWith(MockitoExtension.class)
 class MealOrderServiceTest {
@@ -231,6 +236,39 @@ class MealOrderServiceTest {
     assertThatThrownBy(() -> mealOrderService.getOrderById(999L))
         .isInstanceOf(ResourceNotFoundException.class)
         .hasMessageContaining("999");
+  }
+
+  @Test
+  void searchOrdersShouldRejectInvalidCentreOrPaginationBounds() {
+    assertThatThrownBy(() -> mealOrderService.searchOrders(" ", null, null, null, 0, 20))
+        .isInstanceOf(BusinessException.class)
+        .hasMessageContaining("Centre ID");
+
+    assertThatThrownBy(() -> mealOrderService.searchOrders("CENTRE001", null, null, null, -1, 20))
+        .isInstanceOf(BusinessException.class)
+        .hasMessageContaining("Page index");
+
+    assertThatThrownBy(() -> mealOrderService.searchOrders("CENTRE001", null, null, null, 0, 0))
+        .isInstanceOf(BusinessException.class)
+        .hasMessageContaining("Page size");
+
+    assertThatThrownBy(() -> mealOrderService.searchOrders("CENTRE001", null, null, null, 0, 101))
+        .isInstanceOf(BusinessException.class)
+        .hasMessageContaining("Page size");
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void searchOrdersShouldSkipItemBatchQueryWhenPageIsEmpty() {
+    when(mealOrderRepository.findAll(any(Specification.class), any(Pageable.class)))
+        .thenReturn(Page.empty());
+
+    PagedResponse<MealOrderResponse> result =
+        mealOrderService.searchOrders("CENTRE001", null, null, "9999999999", 0, 20);
+
+    assertThat(result.content()).isEmpty();
+    assertThat(result.totalElements()).isZero();
+    verify(mealOrderRepository, never()).findAllByIdInWithItems(anyCollection());
   }
 
   private MealType mealType(
