@@ -2,7 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased] - P1 Meals and Orders API (`feature/p1-meals`)
+## [Unreleased] - P2 Order Search (`feature/p2-order-search`)
+
+### Added
+- Flyway migration `V2__add_order_search_indexes.sql` adding composite indexes on `meal_orders` for centre/date/status, centre/status, and centre/phone searches with descending `created_at` and `id` sort keys.
+- `PagedResponse<T>` DTO for stable paginated API responses.
+- `MealOrderRepository` `JpaSpecificationExecutor` support and batch `findAllByIdInWithItems` query to paginate in SQL without in-memory collection fetching or N+1 queries.
+- `GET /api/v1/orders` endpoint supporting `centreId`, optional `mealDate`, `status`, and `pilgrimPhone` filters with `page` and `size` pagination.
+- `MissingServletRequestParameterException` handling in `GlobalExceptionHandler` returning `400 Bad Request` in `ApiErrorResponse`.
+- Unit, MockMvc, and H2 integration tests (`P2OrderSearchIntegrationTest`).
+
+## [0.2.0] - P1 Meals and Orders API (`PR #1`)
 
 ### Added
 - Flyway schema migration `V1__init_p1_schema.sql` with `meal_types`, `meal_orders`, and `meal_order_items` tables, positive monetary/quantity check constraints, cascading order item foreign key, and case-insensitive trim-normalized meal type uniqueness per centre (`name_normalized`).

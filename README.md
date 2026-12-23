@@ -74,3 +74,7 @@ The application is configured to use an in-memory H2 database in `src/main/resou
    - **User Name**: `sa`
    - **Password**: *(leave blank)*
 4. Click **Connect**.
+
+## Pull Requests
+
+- **P1 – Meals and Orders API**: [PR #1](https://github.com/SvArul/tdb-meals-backend/pull/1) (`feature/p1-meals`)
