@@ -9,5 +9,6 @@ public record MealTypeResponse(
     String name,
     BigDecimal price,
     boolean active,
+    Integer dailyLimit,
     Instant createdAt,
     Instant updatedAt) {}
