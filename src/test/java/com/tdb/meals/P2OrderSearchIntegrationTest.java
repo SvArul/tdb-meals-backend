@@ -172,6 +172,23 @@ class P2OrderSearchIntegrationTest {
             "IDX_MEAL_ORDERS_CENTRE_PHONE_SORT");
   }
 
+  @Test
+  void swaggerUiAndOpenApiDocsAreAccessibleAndUnknownStaticPathReturns404() throws Exception {
+    mockMvc.perform(get("/swagger-ui.html")).andExpect(status().is3xxRedirection());
+
+    mockMvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+
+    mockMvc
+        .perform(get("/v3/api-docs"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.openapi").isNotEmpty());
+
+    mockMvc
+        .perform(get("/non-existent-static-resource"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.status").value(404));
+  }
+
   private List<Long> extractIds(MvcResult result) throws Exception {
     JsonNode content =
         objectMapper.readTree(result.getResponse().getContentAsString()).get("content");

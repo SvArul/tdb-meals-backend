@@ -1,3 +1,7 @@
+server:
+  servlet:
+    context-path: /tdb-meals-backend
+
 spring:
   application:
     name: tdb-meals-backend
@@ -9,7 +13,7 @@ spring:
     password: ""
 
   # H2 Web Console
-  # Open in browser after starting the app: http://localhost:8080/h2-console
+  # Open in browser after starting the app: http://localhost:8080/tdb-meals-backend/h2-console
   # Login settings:
   #   JDBC URL  : jdbc:h2:mem:tdbmeals
   #   User Name : sa
@@ -32,8 +36,8 @@ spring:
     locations: classpath:db/migration
 
 # Swagger / OpenAPI UI
-# Open in browser after starting the app: http://localhost:8080/swagger-ui.html
-# Raw OpenAPI JSON: http://localhost:8080/v3/api-docs
+# Open in browser after starting the app: http://localhost:8080/tdb-meals-backend/swagger-ui.html
+# Raw OpenAPI JSON: http://localhost:8080/tdb-meals-backend/v3/api-docs
 springdoc:
   api-docs:
     path: /v3/api-docs

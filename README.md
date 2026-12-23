@@ -52,8 +52,8 @@ mvn spotless:apply
 
 Once the application is running, open Swagger UI in your browser:
 
-- **Swagger UI**: `http://localhost:8080/swagger-ui.html`
-- **OpenAPI JSON**: `http://localhost:8080/v3/api-docs`
+- **Swagger UI**: `http://localhost:8080/tdb-meals-backend/swagger-ui.html`
+- **OpenAPI JSON**: `http://localhost:8080/tdb-meals-backend/v3/api-docs`
 
 ## H2 Database Configuration
 
@@ -68,7 +68,7 @@ The application is configured to use an in-memory H2 database in `src/main/resou
 ### Opening the H2 Web Console
 
 1. Start the application (`mvn spring-boot:run`).
-2. Open `http://localhost:8080/h2-console` in your browser.
+2. Open `http://localhost:8080/tdb-meals-backend/h2-console` in your browser.
 3. Enter:
    - **JDBC URL**: `jdbc:h2:mem:tdbmeals`
    - **User Name**: `sa`
