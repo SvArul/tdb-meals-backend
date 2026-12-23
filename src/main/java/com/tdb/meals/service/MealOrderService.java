@@ -4,6 +4,7 @@ import com.tdb.meals.dto.request.CreateMealOrderRequest;
 import com.tdb.meals.dto.request.MealOrderItemRequest;
 import com.tdb.meals.dto.response.MealOrderItemResponse;
 import com.tdb.meals.dto.response.MealOrderResponse;
+import com.tdb.meals.dto.response.PagedResponse;
 import com.tdb.meals.entity.MealOrder;
 import com.tdb.meals.entity.MealOrderItem;
 import com.tdb.meals.entity.MealType;
@@ -12,21 +13,32 @@ import com.tdb.meals.exception.BusinessException;
 import com.tdb.meals.exception.ResourceNotFoundException;
 import com.tdb.meals.repository.MealOrderRepository;
 import com.tdb.meals.repository.MealTypeRepository;
+import jakarta.persistence.criteria.Predicate;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class MealOrderService {
+
+  private static final int MAX_PAGE_SIZE = 100;
+  private static final Sort STABLE_ORDER_SORT =
+      Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
 
   private final MealOrderRepository mealOrderRepository;
   private final MealTypeRepository mealTypeRepository;
@@ -138,6 +150,72 @@ public class MealOrderService {
             .findByIdWithItems(orderId)
             .orElseThrow(() -> new ResourceNotFoundException("Order " + orderId + " not found"));
     return toResponse(order);
+  }
+
+  @Transactional(readOnly = true)
+  public PagedResponse<MealOrderResponse> searchOrders(
+      String centreId,
+      LocalDate mealDate,
+      OrderStatus status,
+      String pilgrimPhone,
+      int page,
+      int size) {
+    String normalizedCentreId = normalizeRequiredText(centreId, "Centre ID must not be blank");
+    String normalizedPhone =
+        (pilgrimPhone == null || pilgrimPhone.isBlank()) ? null : pilgrimPhone.trim();
+
+    if (page < 0) {
+      throw new BusinessException("Page index must not be negative");
+    }
+    if (size < 1 || size > MAX_PAGE_SIZE) {
+      throw new BusinessException("Page size must be between 1 and " + MAX_PAGE_SIZE);
+    }
+
+    Pageable pageable = PageRequest.of(page, size, STABLE_ORDER_SORT);
+    Specification<MealOrder> spec =
+        (root, query, cb) -> {
+          List<Predicate> predicates = new ArrayList<>();
+          predicates.add(cb.equal(root.get("centreId"), normalizedCentreId));
+          if (mealDate != null) {
+            predicates.add(cb.equal(root.get("mealDate"), mealDate));
+          }
+          if (status != null) {
+            predicates.add(cb.equal(root.get("status"), status));
+          }
+          if (normalizedPhone != null) {
+            predicates.add(cb.equal(root.get("pilgrimPhone"), normalizedPhone));
+          }
+          return cb.and(predicates.toArray(Predicate[]::new));
+        };
+
+    Page<MealOrder> orderPage = mealOrderRepository.findAll(spec, pageable);
+    if (orderPage.isEmpty()) {
+      return new PagedResponse<>(
+          List.of(),
+          orderPage.getNumber(),
+          orderPage.getSize(),
+          orderPage.getTotalElements(),
+          orderPage.getTotalPages(),
+          orderPage.isFirst(),
+          orderPage.isLast());
+    }
+
+    List<Long> orderedIds = orderPage.getContent().stream().map(MealOrder::getId).toList();
+    Map<Long, MealOrder> ordersById =
+        mealOrderRepository.findAllByIdInWithItems(orderedIds).stream()
+            .collect(Collectors.toMap(MealOrder::getId, Function.identity()));
+
+    List<MealOrderResponse> content =
+        orderedIds.stream().map(ordersById::get).map(this::toResponse).toList();
+
+    return new PagedResponse<>(
+        content,
+        orderPage.getNumber(),
+        orderPage.getSize(),
+        orderPage.getTotalElements(),
+        orderPage.getTotalPages(),
+        orderPage.isFirst(),
+        orderPage.isLast());
   }
 
   private String normalizeRequiredText(String value, String errorMessage) {
