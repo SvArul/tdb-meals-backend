@@ -2,7 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased] - P2 Order Search (`feature/p2-order-search`)
+## [Unreleased] - P3 Daily Limits (`feature/p3-daily-limits`)
+
+### Added
+- Flyway migration `V3__add_daily_limits.sql` adding optional `daily_limit` (`> 0`) on `meal_types` and `idx_meal_order_items_meal_type_order` index for fast per-meal daily quantity aggregation.
+- Optional `dailyLimit` field on `MealType`, `CreateMealTypeRequest`, `UpdateMealTypeRequest`, `MealTypeResponse`, and `MealTypeService`.
+- Concurrency-safe daily limit enforcement in `MealOrderService.createOrder` using deterministic ascending-ID pessimistic row locking (`SELECT ... FOR UPDATE`) on `MealType` and per-date `CONFIRMED` quantity aggregation.
+- Unit and 20-thread concurrent order integration tests (`P3DailyLimitsIntegrationTest`).
+
+## [0.3.0] - P2 Order Search (`PR #2` / `PR #3`)
 
 ### Added
 - Flyway migration `V2__add_order_search_indexes.sql` adding composite indexes on `meal_orders` for centre/date/status, centre/status, and centre/phone searches with descending `created_at` and `id` sort keys.
