@@ -42,7 +42,7 @@ class MealTypeControllerTest {
   void createMealTypeShouldReturn201() throws Exception {
     var response =
         new MealTypeResponse(
-            1L, "sannidhanam", "Veg Lunch Thali", new BigDecimal("60.00"), true, NOW, NOW);
+            1L, "sannidhanam", "Veg Lunch Thali", new BigDecimal("60.00"), true, 2000, NOW, NOW);
     when(mealTypeService.createMealType(eq("sannidhanam"), any(CreateMealTypeRequest.class)))
         .thenReturn(response);
 
@@ -54,7 +54,8 @@ class MealTypeControllerTest {
                     """
                                 {
                                   "name": "Veg Lunch Thali",
-                                  "price": 60.00
+                                  "price": 60.00,
+                                  "dailyLimit": 2000
                                 }
                                 """))
         .andExpect(status().isCreated())
@@ -62,14 +63,15 @@ class MealTypeControllerTest {
         .andExpect(jsonPath("$.centreId").value("sannidhanam"))
         .andExpect(jsonPath("$.name").value("Veg Lunch Thali"))
         .andExpect(jsonPath("$.price").value(60.00))
-        .andExpect(jsonPath("$.active").value(true));
+        .andExpect(jsonPath("$.active").value(true))
+        .andExpect(jsonPath("$.dailyLimit").value(2000));
   }
 
   @Test
   void updateMealTypeShouldReturn200() throws Exception {
     var response =
         new MealTypeResponse(
-            1L, "sannidhanam", "Breakfast", new BigDecimal("40.00"), false, NOW, NOW);
+            1L, "sannidhanam", "Breakfast", new BigDecimal("40.00"), false, 500, NOW, NOW);
     when(mealTypeService.updateMealType(
             eq("sannidhanam"), eq(1L), any(UpdateMealTypeRequest.class)))
         .thenReturn(response);
@@ -83,23 +85,26 @@ class MealTypeControllerTest {
                                 {
                                   "name": "Breakfast",
                                   "price": 40.00,
-                                  "active": false
+                                  "active": false,
+                                  "dailyLimit": 500
                                 }
                                 """))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(1))
         .andExpect(jsonPath("$.name").value("Breakfast"))
         .andExpect(jsonPath("$.price").value(40.00))
-        .andExpect(jsonPath("$.active").value(false));
+        .andExpect(jsonPath("$.active").value(false))
+        .andExpect(jsonPath("$.dailyLimit").value(500));
   }
 
   @Test
   void listMealTypesShouldDefaultActiveOnlyToFalse() throws Exception {
     var item1 =
         new MealTypeResponse(
-            1L, "sannidhanam", "Veg Lunch Thali", new BigDecimal("60.00"), true, NOW, NOW);
+            1L, "sannidhanam", "Veg Lunch Thali", new BigDecimal("60.00"), true, null, NOW, NOW);
     var item2 =
-        new MealTypeResponse(2L, "sannidhanam", "Dinner", new BigDecimal("50.00"), false, NOW, NOW);
+        new MealTypeResponse(
+            2L, "sannidhanam", "Dinner", new BigDecimal("50.00"), false, 100, NOW, NOW);
     when(mealTypeService.listMealTypes("sannidhanam", false)).thenReturn(List.of(item1, item2));
 
     mockMvc
@@ -114,7 +119,7 @@ class MealTypeControllerTest {
   void listMealTypesShouldSupportActiveOnlyFilter() throws Exception {
     var activeItem =
         new MealTypeResponse(
-            1L, "sannidhanam", "Veg Lunch Thali", new BigDecimal("60.00"), true, NOW, NOW);
+            1L, "sannidhanam", "Veg Lunch Thali", new BigDecimal("60.00"), true, null, NOW, NOW);
     when(mealTypeService.listMealTypes("sannidhanam", true)).thenReturn(List.of(activeItem));
 
     mockMvc
@@ -130,7 +135,7 @@ class MealTypeControllerTest {
   void getMealTypeShouldReturn200() throws Exception {
     var response =
         new MealTypeResponse(
-            1L, "sannidhanam", "Veg Lunch Thali", new BigDecimal("60.00"), true, NOW, NOW);
+            1L, "sannidhanam", "Veg Lunch Thali", new BigDecimal("60.00"), true, null, NOW, NOW);
     when(mealTypeService.getMealType("sannidhanam", 1L)).thenReturn(response);
 
     mockMvc
