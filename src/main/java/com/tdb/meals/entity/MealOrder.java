@@ -51,6 +51,9 @@ public class MealOrder {
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt;
 
+  @Column(name = "cancelled_at")
+  private Instant cancelledAt;
+
   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<MealOrderItem> orderItems = new ArrayList<>();
 
@@ -144,6 +147,18 @@ public class MealOrder {
 
   public Instant getCreatedAt() {
     return createdAt;
+  }
+
+  public void setCreatedAt(Instant createdAt) {
+    this.createdAt = createdAt;
+  }
+
+  public Instant getCancelledAt() {
+    return cancelledAt;
+  }
+
+  public void setCancelledAt(Instant cancelledAt) {
+    this.cancelledAt = cancelledAt;
   }
 
   public List<MealOrderItem> getOrderItems() {
