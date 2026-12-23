@@ -8,6 +8,17 @@ spring:
     username: sa
     password: ""
 
+  # H2 Web Console
+  # Open in browser after starting the app: http://localhost:8080/h2-console
+  # Login settings:
+  #   JDBC URL  : jdbc:h2:mem:tdbmeals
+  #   User Name : sa
+  #   Password  : (leave empty)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
   jpa:
     hibernate:
       ddl-auto: validate
@@ -19,3 +30,13 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+# Swagger / OpenAPI UI
+# Open in browser after starting the app: http://localhost:8080/swagger-ui.html
+# Raw OpenAPI JSON: http://localhost:8080/v3/api-docs
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method

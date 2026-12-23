@@ -35,11 +35,25 @@ java -jar target/tdb-meals-backend-0.0.1-SNAPSHOT.jar
 
 ## How to Run Tests
 
-Execute the test suite with Maven:
+Execute the test suite or full verification (including Spotless formatting check):
 
 ```bash
 mvn clean test
+mvn clean verify
 ```
+
+To auto-format Java source files using Google Java Format:
+
+```bash
+mvn spotless:apply
+```
+
+## Swagger / OpenAPI UI
+
+Once the application is running, open Swagger UI in your browser:
+
+- **Swagger UI**: `http://localhost:8080/swagger-ui.html`
+- **OpenAPI JSON**: `http://localhost:8080/v3/api-docs`
 
 ## H2 Database Configuration
 
@@ -50,3 +64,13 @@ The application is configured to use an in-memory H2 database in `src/main/resou
 - **Username**: `sa`
 - **Password**: *(empty)*
 - **Hibernate DDL**: `validate` (schema changes are managed via Flyway migrations in `src/main/resources/db/migration`)
+
+### Opening the H2 Web Console
+
+1. Start the application (`mvn spring-boot:run`).
+2. Open `http://localhost:8080/h2-console` in your browser.
+3. Enter:
+   - **JDBC URL**: `jdbc:h2:mem:tdbmeals`
+   - **User Name**: `sa`
+   - **Password**: *(leave blank)*
+4. Click **Connect**.
