@@ -33,7 +33,8 @@ class MealTypeServiceTest {
 
   @Test
   void createMealTypeShouldTrimFieldsAndDefaultActiveToTrue() {
-    var request = new CreateMealTypeRequest("  Veg Lunch Thali  ", new BigDecimal("60"), null);
+    var request =
+        new CreateMealTypeRequest("  Veg Lunch Thali  ", new BigDecimal("60"), null, 2000);
     when(mealTypeRepository.existsByCentreIdAndNameIgnoreCase("sannidhanam", "Veg Lunch Thali"))
         .thenReturn(false);
     when(mealTypeRepository.save(any(MealType.class)))
@@ -49,7 +50,9 @@ class MealTypeServiceTest {
     assertThat(saved.getName()).isEqualTo("Veg Lunch Thali");
     assertThat(saved.getPrice()).isEqualByComparingTo("60.00");
     assertThat(saved.isActive()).isTrue();
+    assertThat(saved.getDailyLimit()).isEqualTo(2000);
     assertThat(response.active()).isTrue();
+    assertThat(response.dailyLimit()).isEqualTo(2000);
     assertThat(response.price()).isEqualByComparingTo("60.00");
   }
 

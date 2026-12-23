@@ -44,6 +44,7 @@ public class MealTypeService {
     mealType.setName(normalizedName);
     mealType.setPrice(normalizedPrice);
     mealType.setActive(request.active() == null || request.active());
+    mealType.setDailyLimit(normalizeDailyLimit(request.dailyLimit()));
 
     MealType saved = mealTypeRepository.save(mealType);
     return toResponse(saved);
@@ -60,6 +61,7 @@ public class MealTypeService {
     if (request.active() == null) {
       throw new BusinessException("Active flag is required");
     }
+    Integer normalizedDailyLimit = normalizeDailyLimit(request.dailyLimit());
 
     MealType mealType =
         mealTypeRepository
@@ -86,6 +88,7 @@ public class MealTypeService {
     mealType.setName(normalizedName);
     mealType.setPrice(normalizedPrice);
     mealType.setActive(request.active());
+    mealType.setDailyLimit(normalizedDailyLimit);
 
     MealType updated = mealTypeRepository.save(mealType);
     return toResponse(updated);
@@ -139,6 +142,13 @@ public class MealTypeService {
     return price.setScale(2, RoundingMode.UNNECESSARY);
   }
 
+  private Integer normalizeDailyLimit(Integer dailyLimit) {
+    if (dailyLimit != null && dailyLimit < 1) {
+      throw new BusinessException("Daily limit must be at least 1");
+    }
+    return dailyLimit;
+  }
+
   private MealTypeResponse toResponse(MealType mealType) {
     return new MealTypeResponse(
         mealType.getId(),
@@ -146,6 +156,7 @@ public class MealTypeService {
         mealType.getName(),
         mealType.getPrice(),
         mealType.isActive(),
+        mealType.getDailyLimit(),
         mealType.getCreatedAt(),
         mealType.getUpdatedAt());
   }

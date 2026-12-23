@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
-import static org.mockito.ArgumentMatchers.anyIterable;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -61,7 +60,8 @@ class MealOrderServiceTest {
     MealType lunch = mealType(1L, "sannidhanam", "Veg Lunch Thali", new BigDecimal("60.00"), true);
     MealType breakfast = mealType(2L, "sannidhanam", "Breakfast", new BigDecimal("40.00"), true);
 
-    when(mealTypeRepository.findAllById(anyIterable())).thenReturn(List.of(lunch, breakfast));
+    when(mealTypeRepository.findAllByIdInForUpdate(anyCollection()))
+        .thenReturn(List.of(lunch, breakfast));
     when(mealOrderRepository.save(any(MealOrder.class)))
         .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -113,14 +113,14 @@ class MealOrderServiceTest {
         .isInstanceOf(BusinessException.class)
         .hasMessageContaining("Duplicate meal type ID");
 
-    verify(mealTypeRepository, never()).findAllById(anyIterable());
+    verify(mealTypeRepository, never()).findAllByIdInForUpdate(anyCollection());
     verify(mealOrderRepository, never()).save(any());
   }
 
   @Test
   void createOrderShouldRejectMissingMealType() {
     MealType lunch = mealType(1L, "sannidhanam", "Veg Lunch Thali", new BigDecimal("60.00"), true);
-    when(mealTypeRepository.findAllById(anyIterable())).thenReturn(List.of(lunch));
+    when(mealTypeRepository.findAllByIdInForUpdate(anyCollection())).thenReturn(List.of(lunch));
 
     var request =
         new CreateMealOrderRequest(
@@ -142,7 +142,8 @@ class MealOrderServiceTest {
   void createOrderShouldRejectCrossCentreMealType() {
     MealType otherCentreMeal =
         mealType(1L, "pampa", "Veg Lunch Thali", new BigDecimal("60.00"), true);
-    when(mealTypeRepository.findAllById(anyIterable())).thenReturn(List.of(otherCentreMeal));
+    when(mealTypeRepository.findAllByIdInForUpdate(anyCollection()))
+        .thenReturn(List.of(otherCentreMeal));
 
     var request =
         new CreateMealOrderRequest(
@@ -163,7 +164,8 @@ class MealOrderServiceTest {
   @Test
   void createOrderShouldRejectInactiveMealType() {
     MealType inactiveMeal = mealType(1L, "sannidhanam", "Dinner", new BigDecimal("50.00"), false);
-    when(mealTypeRepository.findAllById(anyIterable())).thenReturn(List.of(inactiveMeal));
+    when(mealTypeRepository.findAllByIdInForUpdate(anyCollection()))
+        .thenReturn(List.of(inactiveMeal));
 
     var request =
         new CreateMealOrderRequest(
@@ -269,6 +271,33 @@ class MealOrderServiceTest {
     assertThat(result.content()).isEmpty();
     assertThat(result.totalElements()).isZero();
     verify(mealOrderRepository, never()).findAllByIdInWithItems(anyCollection());
+  }
+
+  @Test
+  void createOrderShouldRejectWhenDailyLimitWouldBeExceeded() {
+    MealType lunch = mealType(1L, "sannidhanam", "Veg Lunch Thali", new BigDecimal("60.00"), true);
+    lunch.setDailyLimit(5);
+    LocalDate date = LocalDate.of(2026, 12, 23);
+
+    when(mealTypeRepository.findAllByIdInForUpdate(anyCollection())).thenReturn(List.of(lunch));
+    when(mealOrderRepository.sumOrderedQuantitiesByMealTypeAndDate(
+            List.of(1L), date, OrderStatus.CONFIRMED))
+        .thenReturn(List.<Object[]>of(new Object[] {1L, 4L}));
+
+    var request =
+        new CreateMealOrderRequest(
+            "sannidhanam",
+            date,
+            "Arjun Nair",
+            "9876543210",
+            "Main Annadanam Hall",
+            List.of(new MealOrderItemRequest(1L, 2)));
+
+    assertThatThrownBy(() -> mealOrderService.createOrder(request))
+        .isInstanceOf(BusinessException.class)
+        .hasMessageContaining("Daily limit exceeded");
+
+    verify(mealOrderRepository, never()).save(any());
   }
 
   private MealType mealType(

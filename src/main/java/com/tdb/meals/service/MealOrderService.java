@@ -87,8 +87,9 @@ public class MealOrderService {
       }
     }
 
+    List<Long> sortedMealTypeIds = requestedMealTypeIds.stream().sorted().toList();
     Map<Long, MealType> mealTypesById =
-        mealTypeRepository.findAllById(requestedMealTypeIds).stream()
+        mealTypeRepository.findAllByIdInForUpdate(sortedMealTypeIds).stream()
             .collect(Collectors.toMap(MealType::getId, Function.identity()));
 
     for (MealOrderItemRequest item : request.items()) {
@@ -106,6 +107,41 @@ public class MealOrderService {
       }
       if (!mealType.isActive()) {
         throw new BusinessException("Meal type '" + mealType.getName() + "' is inactive");
+      }
+    }
+
+    List<Long> limitedMealTypeIds =
+        sortedMealTypeIds.stream()
+            .filter(id -> mealTypesById.get(id).getDailyLimit() != null)
+            .toList();
+    if (!limitedMealTypeIds.isEmpty()) {
+      Map<Long, Long> alreadyOrderedByMealType =
+          mealOrderRepository
+              .sumOrderedQuantitiesByMealTypeAndDate(
+                  limitedMealTypeIds, request.mealDate(), OrderStatus.CONFIRMED)
+              .stream()
+              .collect(
+                  Collectors.toMap(row -> (Long) row[0], row -> ((Number) row[1]).longValue()));
+
+      for (MealOrderItemRequest item : request.items()) {
+        MealType mealType = mealTypesById.get(item.mealTypeId());
+        Integer dailyLimit = mealType.getDailyLimit();
+        if (dailyLimit != null) {
+          long alreadyOrdered = alreadyOrderedByMealType.getOrDefault(mealType.getId(), 0L);
+          if (alreadyOrdered + item.quantity() > dailyLimit) {
+            throw new BusinessException(
+                "Daily limit exceeded for meal type '"
+                    + mealType.getName()
+                    + "' on "
+                    + request.mealDate()
+                    + ": limit "
+                    + dailyLimit
+                    + ", already ordered "
+                    + alreadyOrdered
+                    + ", requested "
+                    + item.quantity());
+          }
+        }
       }
     }
 
