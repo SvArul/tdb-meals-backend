@@ -79,3 +79,4 @@ The application is configured to use an in-memory H2 database in `src/main/resou
 
 - **P1 – Meals and Orders API**: [PR #1](https://github.com/SvArul/tdb-meals-backend/pull/1) (`feature/p1-meals`)
 - **P2 – Order Search**: [PR #2](https://github.com/SvArul/tdb-meals-backend/pull/2) & [PR #3](https://github.com/SvArul/tdb-meals-backend/pull/3) (`feature/p2-order-search`)
+- **P3 – Daily Limits**: [PR #4](https://github.com/SvArul/tdb-meals-backend/pull/4) (`feature/p3-daily-limits`)

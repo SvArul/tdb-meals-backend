@@ -199,6 +199,33 @@ class MealOrderControllerTest {
         .andExpect(jsonPath("$.path").value("/api/v1/orders"));
   }
 
+  @Test
+  void cancelOrderShouldReturn200WithCancelledStatus() throws Exception {
+    var cancelled =
+        new MealOrderResponse(
+            101L,
+            "sannidhanam",
+            LocalDate.of(2026, 12, 24),
+            "Arjun Nair",
+            "9876543210",
+            "Main Annadanam Hall",
+            OrderStatus.CANCELLED,
+            new BigDecimal("160.00"),
+            NOW,
+            NOW,
+            List.of());
+    when(mealOrderService.cancelOrder(101L)).thenReturn(cancelled);
+
+    mockMvc
+        .perform(post("/api/v1/orders/101/cancel"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.id").value(101))
+        .andExpect(jsonPath("$.status").value("CANCELLED"))
+        .andExpect(jsonPath("$.cancelledAt").isNotEmpty());
+
+    verify(mealOrderService).cancelOrder(101L);
+  }
+
   private MealOrderResponse sampleOrderResponse(Long orderId) {
     return new MealOrderResponse(
         orderId,

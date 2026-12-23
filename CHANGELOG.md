@@ -2,7 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased] - P3 Daily Limits (`feature/p3-daily-limits`)
+## [Unreleased] - P4 Cancellation and Daily Collection (`feature/p4-cancellation-and-reports`)
+
+### Added
+- Flyway migration `V4__add_order_cancellation_and_reporting.sql` allowing `CANCELLED` in `chk_meal_orders_status`, adding `cancelled_at` timestamp, and adding `idx_meal_orders_centre_status_created_at` index.
+- `OrderStatus.CANCELLED` and `POST /api/v1/orders/{orderId}/cancel` endpoint (`MealOrderService.cancelOrder`) with pessimistic order locking (`findByIdForUpdate`), automatically freeing daily limits.
+- `GET /api/v1/reports/daily-collection` endpoint (`ReportController`, `ReportService`, `DailyCollectionReportResponse`) computing exact paisa totals and meal counts per meal type using `Asia/Kolkata` (`IST`) day boundaries.
+- Unit, MockMvc, and H2 integration tests (`P4CancellationAndReportIntegrationTest`, `ReportControllerTest`, `ReportServiceTest`).
+
+## [0.4.0] - P3 Daily Limits (`PR #4`)
 
 ### Added
 - Flyway migration `V3__add_daily_limits.sql` adding optional `daily_limit` (`> 0`) on `meal_types` and `idx_meal_order_items_meal_type_order` index for fast per-meal daily quantity aggregation.

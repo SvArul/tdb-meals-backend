@@ -40,6 +40,12 @@ public class MealOrderController {
     return ResponseEntity.ok(response);
   }
 
+  @PostMapping("/{orderId}/cancel")
+  public ResponseEntity<MealOrderResponse> cancelOrder(@PathVariable Long orderId) {
+    MealOrderResponse response = mealOrderService.cancelOrder(orderId);
+    return ResponseEntity.ok(response);
+  }
+
   @GetMapping
   public ResponseEntity<PagedResponse<MealOrderResponse>> searchOrders(
       @RequestParam String centreId,

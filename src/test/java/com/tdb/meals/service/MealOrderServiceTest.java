@@ -300,6 +300,50 @@ class MealOrderServiceTest {
     verify(mealOrderRepository, never()).save(any());
   }
 
+  @Test
+  void cancelOrderShouldTransitionConfirmedOrderToCancelled() {
+    MealOrder order = new MealOrder();
+    order.setCentreId("sannidhanam");
+    order.setMealDate(LocalDate.of(2026, 12, 23));
+    order.setPilgrimName("Arjun Nair");
+    order.setPilgrimPhone("9876543210");
+    order.setDiningHall("Main Annadanam Hall");
+    order.setStatus(OrderStatus.CONFIRMED);
+    order.setTotalAmount(new BigDecimal("60.00"));
+
+    when(mealOrderRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(order));
+    when(mealOrderRepository.save(order)).thenReturn(order);
+    when(mealOrderRepository.findByIdWithItems(10L)).thenReturn(Optional.of(order));
+
+    MealOrderResponse response = mealOrderService.cancelOrder(10L);
+
+    assertThat(response.status()).isEqualTo(OrderStatus.CANCELLED);
+    assertThat(response.cancelledAt()).isEqualTo(FIXED_CLOCK.instant());
+    verify(mealOrderRepository).save(order);
+  }
+
+  @Test
+  void cancelOrderShouldRejectAlreadyCancelledOrder() {
+    MealOrder order = new MealOrder();
+    order.setStatus(OrderStatus.CANCELLED);
+    when(mealOrderRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(order));
+
+    assertThatThrownBy(() -> mealOrderService.cancelOrder(10L))
+        .isInstanceOf(BusinessException.class)
+        .hasMessageContaining("already cancelled");
+
+    verify(mealOrderRepository, never()).save(any());
+  }
+
+  @Test
+  void cancelOrderShouldThrowResourceNotFoundWhenUnknown() {
+    when(mealOrderRepository.findByIdForUpdate(999L)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(() -> mealOrderService.cancelOrder(999L))
+        .isInstanceOf(ResourceNotFoundException.class)
+        .hasMessageContaining("999");
+  }
+
   private MealType mealType(
       Long id, String centreId, String name, BigDecimal price, boolean active) {
     MealType mt = new MealType();

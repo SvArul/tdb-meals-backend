@@ -152,6 +152,7 @@ public class MealOrderService {
     order.setPilgrimPhone(normalizedPilgrimPhone);
     order.setDiningHall(normalizedDiningHall);
     order.setStatus(OrderStatus.CONFIRMED);
+    order.setCreatedAt(clock.instant());
 
     BigDecimal totalAmount = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
     for (MealOrderItemRequest itemRequest : request.items()) {
@@ -186,6 +187,25 @@ public class MealOrderService {
             .findByIdWithItems(orderId)
             .orElseThrow(() -> new ResourceNotFoundException("Order " + orderId + " not found"));
     return toResponse(order);
+  }
+
+  @Transactional
+  public MealOrderResponse cancelOrder(Long orderId) {
+    MealOrder order =
+        mealOrderRepository
+            .findByIdForUpdate(orderId)
+            .orElseThrow(() -> new ResourceNotFoundException("Order " + orderId + " not found"));
+
+    if (order.getStatus() == OrderStatus.CANCELLED) {
+      throw new BusinessException("Order " + orderId + " is already cancelled");
+    }
+
+    order.setStatus(OrderStatus.CANCELLED);
+    order.setCancelledAt(clock.instant());
+    mealOrderRepository.save(order);
+
+    MealOrder reloaded = mealOrderRepository.findByIdWithItems(orderId).orElse(order);
+    return toResponse(reloaded);
   }
 
   @Transactional(readOnly = true)
@@ -284,6 +304,7 @@ public class MealOrderService {
         order.getStatus(),
         order.getTotalAmount(),
         order.getCreatedAt(),
+        order.getCancelledAt(),
         itemResponses);
   }
 }

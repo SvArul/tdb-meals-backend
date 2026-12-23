@@ -16,4 +16,31 @@ public record MealOrderResponse(
     OrderStatus status,
     BigDecimal totalAmount,
     Instant createdAt,
-    List<MealOrderItemResponse> items) {}
+    Instant cancelledAt,
+    List<MealOrderItemResponse> items) {
+
+  public MealOrderResponse(
+      Long id,
+      String centreId,
+      LocalDate mealDate,
+      String pilgrimName,
+      String pilgrimPhone,
+      String diningHall,
+      OrderStatus status,
+      BigDecimal totalAmount,
+      Instant createdAt,
+      List<MealOrderItemResponse> items) {
+    this(
+        id,
+        centreId,
+        mealDate,
+        pilgrimName,
+        pilgrimPhone,
+        diningHall,
+        status,
+        totalAmount,
+        createdAt,
+        null,
+        items);
+  }
+}
