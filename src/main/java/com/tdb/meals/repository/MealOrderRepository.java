@@ -1,6 +1,8 @@
 package com.tdb.meals.repository;
 
 import com.tdb.meals.entity.MealOrder;
+import com.tdb.meals.entity.OrderStatus;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -31,4 +33,19 @@ public interface MealOrderRepository
       WHERE o.id IN :ids
       """)
   List<MealOrder> findAllByIdInWithItems(@Param("ids") Collection<Long> ids);
+
+  @Query(
+      """
+      SELECT i.mealType.id, COALESCE(SUM(i.quantity), 0)
+      FROM MealOrderItem i
+      JOIN i.order o
+      WHERE i.mealType.id IN :mealTypeIds
+        AND o.mealDate = :mealDate
+        AND o.status = :status
+      GROUP BY i.mealType.id
+      """)
+  List<Object[]> sumOrderedQuantitiesByMealTypeAndDate(
+      @Param("mealTypeIds") Collection<Long> mealTypeIds,
+      @Param("mealDate") LocalDate mealDate,
+      @Param("status") OrderStatus status);
 }
